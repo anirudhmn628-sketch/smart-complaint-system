@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Public Issue Reporting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exif-js/2.3.0/exif.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      body {
+        background: #f2f2f2;
+      }
+      header {
+        background: #0a2f4e;
+        color: #fff;
+        text-align: center;
+        padding: 38px 15px 32px;
+      }
+      header h1 {
+        font-size: 32px;
+        margin-bottom: 18px;
+      }
+      header p {
+        font-size: 16px;
+        color: #f0f0f0;
+      }
+      .container {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 20px 10px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 28px 22px 25px;
+        margin-bottom: 18px;
+      }
+      h2 {
+        text-align: center;
+        color: #0a2f4e;
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        font-size: 17px;
+        margin: 20px 0 8px;
+        color: #111;
+      }
+      label:first-child {
+        margin-top: 0;
+      }
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #b5b5b5;
+        border-radius: 3px;
+        font-size: 15px;
+        outline: none;
+        background: #fff;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 52px;
+      }
+      .btn {
+        width: 100%;
+        background: #0a2f4e;
+        color: #fff;
+        border: none;
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #123f66;
+      }
+      .hint {
+        font-size: 15px;
+        line-height: 1.4;
+        margin: 8px 0 20px;
+        color: #111;
+      }
+      .success {
+        color: #2e7d32;
+        font-size: 14px;
+        margin: 10px 0 0;
+      }
+      .error {
+        color: #c62828;
+        font-size: 14px;
+        margin: 10px 0 0;
+      }
+      .note {
+        color: #2e7d32;
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 10px 0 0;
+      }
+      input[type="file"] {
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      #photoPreview {
+        display: none;
+        max-width: 100%;
+        margin: 15px auto 0;
+        border-radius: 3px;
+      }
+      .preview-wrap {
+        text-align: center;
+      }
+      #issuesList p.empty {
+        font-size: 15px;
+      }
+      .issue-item {
+        background: #eef4f9;
+        border-radius: 5px;
+        padding: 18px 15px;
+        margin-bottom: 10px;
+        font-size: 15px;
+        line-height: 1.55;
+        color: #111;
+      }
+      .issue-item h3 {
+        font-size: 19px;
+        margin-bottom: 18px;
+      }
+      .issue-item b {
+        font-weight: 700;
+      }
+      .issue-item img {
+        max-width: 100%;
+        border-radius: 5px;
+        margin-top: 12px;
+      }
+      .issue-item a {
+        color: #0b5394;
+        text-decoration: underline;
+      }
+      .issue-item iframe {
+        width: 100%;
+        height: 220px;
+        border: 0;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Smart Public Issue Reporting</h1>
+      <p>Report problems in your area</p>
+    </header>
+
+    <div class="container">
+      <div class="card">
+        <h2>Report an Issue</h2>
+
+        <label>Citizen Name</label>
+        <input type="text" id="name" placeholder="" />
+
+        <label>Issue Type</label>
+        <select id="issueType">
+          <option value="">Select an issue</option>
+          <option>Pothole / Road Damage</option>
+          <option>Garbage / Waste Management</option>
+        </select>
+
+        <label>Issue Description</label>
+        <textarea id="issueDesc" placeholder="Describe the problem"></textarea>
+
+        <label>Capture the Issue Location</label>
+        <button class="btn" onclick="getLocation()">
+          📍 Get Current GPS Location
+        </button>
+        <p id="locationMsg" class="success" style="display: none">
+          Location captured successfully!
+        </p>
+
+        <label>GPS Coordinates</label>
+        <input
+          type="text"
+          id="gps"
+          placeholder="GPS coordinates will appear here"
+          readonly
+        />
+
+        <label>Address or Nearby Landmark</label>
+        <input
+          type="text"
+          id="address"
+          placeholder="Enter street, area or landmark"
+        />
+
+        <label>Upload Issue Photo</label>
+        <p class="hint">
+          Take a photo showing the issue. If possible, use a GPS camera app that
+          displays the location, date and time on the photo.
+        </p>
+        <input
+          type="file"
+          id="photo"
+          accept="image/*"
+          onchange="previewPhoto(event)"
+        />
+        <p id="photoGpsMsg" class="success" style="display: none"></p>
+
+        <div class="preview-wrap">
+          <img id="photoPreview" alt="Issue Photo Preview" />
+        </div>
+        <p id="photoNote" class="note" style="display: none">
+          Check your photo before submitting. A location watermark must be added
+          by your camera app; this website does not automatically add one.
+        </p>
+
+        <label>Issue Severity</label>
+        <select id="severity">
+          <option>Low</option>
+          <option selected>Medium</option>
+          <option>High</option>
+        </select>
+        <br /><br />
+
+        <button class="btn" onclick="submitComplaint()">
+          Submit Complaint
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>Reported Issues</h2>
+        <div id="issuesList">
+          <p class="empty">No complaints submitted yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let complaintCount = 0;
+
+      function getLocation() {
+        const gpsField = document.getElementById("gps");
+        const msg = document.getElementById("locationMsg");
+        if (!navigator.geolocation) {
+          alert("Geolocation is not supported by your browser.");
+          return;
+        }
+        gpsField.value = "Fetching location...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            gpsField.value =
+              pos.coords.latitude.toFixed(6) +
+              ", " +
+              pos.coords.longitude.toFixed(6);
+            msg.style.display = "block";
+            msg.textContent = "Location captured successfully!";
+            msg.className = "success";
+          },
+          (err) => {
+            gpsField.value = "";
+            alert("Unable to get location: " + err.message);
+          },
+        );
+      }
+
+      // Convert DMS [deg, min, sec] to Decimal
+      function dmsToDecimal(dms, ref) {
+        let dec = dms[0] + dms[1] / 60 + dms[2] / 3600;
+        if (ref === "S" || ref === "W") dec = -dec;
+        return dec;
+      }
+
+      function previewPhoto(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById("photoPreview");
+        const note = document.getElementById("photoNote");
+        const gpsField = document.getElementById("gps");
+        const photoGpsMsg = document.getElementById("photoGpsMsg");
+        const locationMsg = document.getElementById("locationMsg");
+
+        if (!file) {
+          preview.style.display = "none";
+          note.style.display = "none";
+          return;
+        }
+
+        // 1. Show preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+          note.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+
+        // 2. Read GPS from photo EXIF
+        photoGpsMsg.style.display = "block";
+        photoGpsMsg.textContent = "Reading location from photo...";
+        photoGpsMsg.className = "success";
+
+        EXIF.getData(file, function () {
+          const latDMS = EXIF.getTag(this, "GPSLatitude");
+          const latRef = EXIF.getTag(this, "GPSLatitudeRef");
+          const lngDMS = EXIF.getTag(this, "GPSLongitude");
+          const lngRef = EXIF.getTag(this, "GPSLongitudeRef");
+          const dateTaken = EXIF.getTag(this, "DateTimeOriginal");
+
+          if (latDMS && lngDMS) {
+            const lat = dmsToDecimal(latDMS, latRef);
+            const lng = dmsToDecimal(lngDMS, lngRef);
+            gpsField.value = lat.toFixed(6) + ", " + lng.toFixed(6);
+            locationMsg.style.display = "block";
+            locationMsg.textContent = "Location captured from photo!";
+            locationMsg.className = "success";
+            photoGpsMsg.textContent =
+              "✅ Photo location found: " +
+              lat.toFixed(6) +
+              ", " +
+              lng.toFixed(6) +
+              (dateTaken ? " | Taken on: " + dateTaken : "");
+            photoGpsMsg.className = "success";
+          } else {
+            photoGpsMsg.textContent =
+              "⚠️ No location found in this photo. Please use 'Get Current GPS Location' button or take photo with Location ON.";
+            photoGpsMsg.className = "error";
+          }
+        });
+      }
+      async function submitComplaint() {
+        const name = document.getElementById("name").value.trim();
+        const type = document.getElementById("issueType").value;
+        const desc = document.getElementById("issueDesc").value.trim();
+        const gps = document.getElementById("gps").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const severity = document.getElementById("severity").value;
+        const photoInput = document.getElementById("photo");
+
+        if (!name || !type || !desc) {
+          alert("Please fill Citizen Name, Issue Type and Issue Description.");
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append("name", name);
+        fd.append("issueType", type);
+        fd.append("issueDesc", desc);
+        fd.append("gps", gps);
+        fd.append("address", address);
+        fd.append("severity", severity);
+        if (photoInput.files[0]) fd.append("photo", photoInput.files[0]);
+
+        const res = await fetch("/api/complaints", {
+          method: "POST",
+          body: fd,
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          alert("Complaint Submitted Successfully! ID: " + data.complaint.id);
+          document.getElementById("name").value = "";
+          document.getElementById("issueType").value = "";
+          document.getElementById("issueDesc").value = "";
+          document.getElementById("gps").value = "";
+          document.getElementById("address").value = "";
+          document.getElementById("severity").value = "Medium";
+          document.getElementById("locationMsg").style.display = "none";
+          document.getElementById("photoNote").style.display = "none";
+          document.getElementById("photoGpsMsg").style.display = "none";
+          document.getElementById("photoPreview").style.display = "none";
+          photoInput.value = "";
+          loadComplaints();
+        } else {
+          alert("Failed. Check server is running.");
+        }
+      }
+
+      async function loadComplaints() {
+        const res = await fetch("/api/complaints");
+        const data = await res.json();
+        const list = document.getElementById("issuesList");
+        list.innerHTML = "";
+
+        if (!data.length) {
+          list.innerHTML = '<p class="empty">No complaints submitted yet.</p>';
+          return;
+        }
+
+        data.forEach((c) => {
+          let mapLink = "",
+            mapEmbed = "";
+          if (c.gps) {
+            const parts = c.gps.split(",");
+            if (parts.length === 2) {
+              const lat = parts[0].trim(),
+                lng = parts[1].trim();
+              mapLink = `https://www.google.com/maps?q=${lat},${lng}`;
+              mapEmbed = `https://www.google.com/maps?q=${lat},${lng}&output=embed`;
+            }
+          }
+
+          const div = document.createElement("div");
+          div.className = "issue-item";
+          div.innerHTML = `
+      <h3>Complaint ${c.id}</h3>
+      <b>Name:</b> ${c.name}<br>
+      <b>Issue:</b> ${c.issueType}<br>
+      <b>Description:</b> ${c.issueDesc}<br>
+      ${c.address ? `<b>Address:</b> ${c.address}<br>` : ""}
+      ${c.gps ? `<b>GPS:</b> ${c.gps}<br>` : ""}
+      <b>Priority:</b> ${c.severity} - Score ${c.priorityScore}<br>
+      <b>Status:</b> ${c.status}<br>
+      <small>${c.date}</small><br>
+      ${mapLink ? `<a href="${mapLink}" target="_blank">View Issue Location on Map</a>` : ""}
+      ${mapEmbed ? `<iframe src="${mapEmbed}" loading="lazy"></iframe>` : ""}
+      ${c.photo ? `<img src="${c.photo}">` : ""}
+    `;
+          list.appendChild(div);
+        });
+      }
+
+      loadComplaints();
+    </script>
+  </body>
+</html>

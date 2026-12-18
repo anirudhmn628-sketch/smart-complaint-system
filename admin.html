@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Admin - Complaints</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f4f6f8;
+        padding: 20px;
+      }
+      h2 {
+        text-align: center;
+      }
+      .card {
+        background: #fff;
+        padding: 15px;
+        margin: 10px auto;
+        max-width: 700px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px #ccc;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 12px;
+      }
+      .High {
+        background: red;
+      }
+      .Medium {
+        background: orange;
+      }
+      .Low {
+        background: green;
+      }
+      select,
+      button {
+        padding: 6px;
+        margin-top: 8px;
+      }
+      button {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      a {
+        display: block;
+        text-align: center;
+        margin: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Admin Panel - Update Complaint Status</h2>
+    <a href="/">← Back to Citizen Page</a>
+    <div id="list"></div>
+
+    <script>
+      async function load() {
+        const res = await fetch("/api/complaints");
+        const data = await res.json();
+        const list = document.getElementById("list");
+        list.innerHTML = data
+          .map(
+            (c) => `
+    <div class="card">
+      <b>#${c.id}</b> <span class="badge ${c.severity}">${c.severity}</span>
+      <b>Priority: ${c.priorityScore}</b>
+      <b>Status: ${c.status || "Pending"}</b>
+      <p><b>Name:</b> ${c.name}</p>
+      <p><b>Type:</b> ${c.issueType}</p>
+      <p><b>Description:</b> ${c.issueDesc}</p>
+      <p><b>Address:</b> ${c.address}</p>
+      <p><b>GPS:</b> ${c.gps}</p>
+      ${c.photo ? `<img src="${c.photo}" style="max-width:250px;border-radius:5px"><br>` : ""}
+      <small>${c.date}</small><br>
+      <select id="s${c.id}">
+        <option ${c.status == "Pending" ? "selected" : ""}>Pending</option>
+        <option ${c.status == "In Progress" ? "selected" : ""}>In Progress</option>
+        <option ${c.status == "Resolved" ? "selected" : ""}>Resolved</option>
+      </select>
+      <button onclick="update(${c.id})">Update</button>
+      <button onclick="del(${c.id})" style="background:red;color:white;margin-left:5px">Delete</button>
+    </div>
+  `,
+          )
+          .join("");
+      }
+      async function update(id) {
+        const status = document.getElementById("s" + id).value;
+        await fetch("/api/complaints/" + id + "/status", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        });
+        alert("Updated!");
+        load();
+      }
+      load();
+    </script>
+  </body>
+</html>
