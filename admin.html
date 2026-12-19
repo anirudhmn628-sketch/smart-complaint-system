@@ -97,6 +97,18 @@
           body: JSON.stringify({ status }),
         });
         alert("Updated!");
+        async function del(id) {
+          if (!confirm("Delete Complaint #" + id + "?")) return;
+          const res = await fetch("/api/complaints/" + id, {
+            method: "DELETE",
+          });
+          if (res.ok) {
+            alert("Deleted!");
+            load();
+          } else {
+            alert("Failed to delete");
+          }
+        }
         load();
       }
       load();

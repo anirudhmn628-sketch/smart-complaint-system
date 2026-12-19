@@ -74,6 +74,16 @@ const PORT = process.env.PORT || 3000;
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "frontend.html"));
 });
+// UPDATE STATUS - for Admin Update button
+app.patch("/api/complaints/:id/status", (req, res) => {
+  let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
+  const id = parseInt(req.params.id);
+  const c = complaints.find((x) => Number(x.id) === id);
+  if (!c) return res.status(404).json({ success: false });
+  c.status = req.body.status;
+  fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
+  res.json({ success: true });
+});
 // DELETE ONE COMPLAINT - for Admin Delete button
 app.delete("/api/complaints/:id", (req, res) => {
   let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
