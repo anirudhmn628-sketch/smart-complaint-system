@@ -1,11 +1,71 @@
-<script>
-  async function load() {
-    const res = await fetch("/api/complaints");
-    const data = await res.json();
-    const list = document.getElementById("list");
-    list.innerHTML = data
-      .map(
-        (c) => `
+<!doctype html>
+<html>
+  <head>
+    <title>Admin - Complaints</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #f4f6f8;
+        padding: 20px;
+      }
+      h2 {
+        text-align: center;
+      }
+      .card {
+        background: #fff;
+        padding: 15px;
+        margin: 10px auto;
+        max-width: 700px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px #ccc;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 12px;
+      }
+      .High {
+        background: red;
+      }
+      .Medium {
+        background: orange;
+      }
+      .Low {
+        background: green;
+      }
+      select,
+      button {
+        padding: 6px;
+        margin-top: 8px;
+      }
+      button {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      a {
+        display: block;
+        text-align: center;
+        margin: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Admin Panel - Update Complaint Status</h2>
+    <a href="/">← Back to Citizen Page</a>
+    <div id="list"></div>
+
+    <script>
+      async function load() {
+        const res = await fetch("/api/complaints");
+        const data = await res.json();
+        const list = document.getElementById("list");
+        list.innerHTML = data
+          .map(
+            (c) => `
     <div class="card">
       <b>#${c.id}</b> <span class="badge ${c.severity}">${c.severity}</span>
       <b>Priority: ${c.priorityScore}</b>
@@ -26,28 +86,30 @@
       <button onclick="del(${c.id})" style="background:red;color:white;margin-left:5px">Delete</button>
     </div>
   `,
-      )
-      .join("");
-  }
-  async function update(id) {
-    const status = document.getElementById("s" + id).value;
-    await fetch("/api/complaints/" + id + "/status", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    alert("Updated!");
-    load();
-  }
-  async function del(id) {
-    if (!confirm("Delete Complaint #" + id + "?")) return;
-    const res = await fetch("/api/complaints/" + id, { method: "DELETE" });
-    if (res.ok) {
-      alert("Deleted!");
+          )
+          .join("");
+      }
+      async function update(id) {
+        const status = document.getElementById("s" + id).value;
+        await fetch("/api/complaints/" + id + "/status", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        });
+        alert("Updated!");
+        load();
+      }
+      async function del(id) {
+        if (!confirm("Delete Complaint #" + id + "?")) return;
+        const res = await fetch("/api/complaints/" + id, { method: "DELETE" });
+        if (res.ok) {
+          alert("Deleted!");
+          load();
+        } else {
+          alert("Failed to delete");
+        }
+      }
       load();
-    } else {
-      alert("Failed to delete");
-    }
-  }
-  load();
-</script>
+    </script>
+  </body>
+</html>
