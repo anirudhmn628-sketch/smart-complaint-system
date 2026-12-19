@@ -76,11 +76,9 @@ app.get("/", (req, res) => {
 });
 // DELETE ONE COMPLAINT - for Admin Delete button
 app.delete("/api/complaints/:id", (req, res) => {
+  let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
   const id = parseInt(req.params.id);
-  complaints = complaints.filter((c) => c.id !== id);
+  complaints = complaints.filter((c) => Number(c.id) !== id);
   fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
   res.json({ success: true });
 });
-app.listen(3000, "0.0.0.0", () =>
-  console.log("Server running on http://localhost:3000"),
-);
