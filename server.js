@@ -76,7 +76,7 @@ app.get("/", (req, res) => {
 });
 // UPDATE STATUS - for Admin Update button
 app.patch("/api/complaints/:id/status", (req, res) => {
-  let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
+  complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
   const fs = require("fs");
   const DATA_FILE = "complaints.json";
 
