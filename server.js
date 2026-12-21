@@ -75,42 +75,23 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "frontend.html"));
 });
 // UPDATE STATUS - for Admin Update button
+// UPDATE STATUS - for Admin Update button
 app.patch("/api/complaints/:id/status", (req, res) => {
-  // If status is Resolved, delete it automatically
-  if (req.body.status === "Resolved") {
-    complaints = complaints.filter((c) => c.id != req.params.id);
-  }
-
-  fs.writeFileSync("complaints.json", JSON.stringify(complaints));
-  complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
-  const fs = require("fs");
-  const DATA_FILE = "complaints.json";
-
-  // Load on start
-  let complaints = [];
-  if (fs.existsSync(DATA_FILE)) {
-    complaints = JSON.parse(fs.readFileSync(DATA_FILE));
-  }
-
-  // Save function
-  function saveComplaints() {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(complaints, null, 2));
-  }
+  let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
   const id = parseInt(req.params.id);
+
+  // If Resolved, delete automatically
+  if (req.body.status === "Resolved") {
+    complaints = complaints.filter((c) => Number(c.id) !== id);
+    fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
+    return res.json({ success: true });
+  }
+
+  // Otherwise just update status
   const c = complaints.find((x) => Number(x.id) === id);
   if (!c) return res.status(404).json({ success: false });
   c.status = req.body.status;
+
   fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
   res.json({ success: true });
 });
-// DELETE ONE COMPLAINT - for Admin Delete button
-app.delete("/api/complaints/:id", (req, res) => {
-  let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
-  const id = parseInt(req.params.id);
-  complaints = complaints.filter((c) => Number(c.id) !== id);
-  fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
-  res.json({ success: true });
-});
-app.listen(PORT, "0.0.0.0", () =>
-  console.log("Server running on http://localhost:3000"),
-);
