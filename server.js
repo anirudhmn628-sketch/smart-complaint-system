@@ -76,6 +76,12 @@ app.get("/", (req, res) => {
 });
 // UPDATE STATUS - for Admin Update button
 app.patch("/api/complaints/:id/status", (req, res) => {
+  // If status is Resolved, delete it automatically
+  if (req.body.status === "Resolved") {
+    complaints = complaints.filter((c) => c.id != req.params.id);
+  }
+
+  fs.writeFileSync("complaints.json", JSON.stringify(complaints));
   complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
   const fs = require("fs");
   const DATA_FILE = "complaints.json";
