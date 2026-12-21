@@ -95,3 +95,6 @@ app.patch("/api/complaints/:id/status", (req, res) => {
   fs.writeFileSync("complaints.json", JSON.stringify(complaints, null, 2));
   res.json({ success: true });
 });
+app.listen(PORT, "0.0.0.0", () =>
+  console.log("Server running on http://localhost:3000"),
+);
