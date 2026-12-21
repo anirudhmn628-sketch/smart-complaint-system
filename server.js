@@ -77,6 +77,19 @@ app.get("/", (req, res) => {
 // UPDATE STATUS - for Admin Update button
 app.patch("/api/complaints/:id/status", (req, res) => {
   let complaints = JSON.parse(fs.readFileSync("complaints.json", "utf8"));
+  const fs = require("fs");
+  const DATA_FILE = "complaints.json";
+
+  // Load on start
+  let complaints = [];
+  if (fs.existsSync(DATA_FILE)) {
+    complaints = JSON.parse(fs.readFileSync(DATA_FILE));
+  }
+
+  // Save function
+  function saveComplaints() {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(complaints, null, 2));
+  }
   const id = parseInt(req.params.id);
   const c = complaints.find((x) => Number(x.id) === id);
   if (!c) return res.status(404).json({ success: false });

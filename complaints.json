@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "id": 2,
+    "name": "charan",
+    "issueType": "Garbage / Waste Management",
+    "issueDesc": "there is a waste near me",
+    "gps": "12.300762, 76.601789",
+    "address": "near gln",
+    "severity": "High",
+    "priorityScore": 30,
+    "photo": "/uploads/1797657557403.jpeg",
+    "status": "In Progress",
+    "date": "19/12/2026, 10:49:17 am"
+  },
+  {
+    "id": 1,
+    "name": "anirudh",
+    "issueType": "Pothole / Road Damage",
+    "issueDesc": "there is a pothole near me",
+    "gps": "12.300665, 76.601911",
+    "address": "near hari vidhyalaya",
+    "severity": "Low",
+    "priorityScore": 10,
+    "photo": "/uploads/1797657228596.jpeg",
+    "status": "Pending",
+    "date": "19/12/2026, 10:43:48 am"
+  }
+]
